@@ -12,7 +12,7 @@ if __name__ == "__main__":
     loss_fn = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
-    for epoch in range(5):                  # poori kitaab 5 baar
+    for epoch in range(30):                  # poori kitaab 5 baar
         total_loss = 0
 
         for images in loader:               # ek-ek batch
@@ -28,5 +28,5 @@ if __name__ == "__main__":
         average = total_loss / len(loader)  # 28 batches ka average
         print(f"Epoch {epoch + 1}: {average:.4f}")
 
-    torch.save(model.state_dict(), "models/autoencoder.pth")
+    torch.save(model.state_dict(), "models/autoencoder_30.pth")
     print("Model saved")
