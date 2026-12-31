@@ -8,11 +8,13 @@ if __name__ == "__main__":
 
     torch.manual_seed(0)
 
-    for i in range(len(data)):
+    for i in range(len(data)-20):
         features = get_features(data[i])
         index = torch.randperm(1024)[:512]
         bank.append(features[index])
 
     bank = torch.cat(bank)
     print(bank.shape)
-    torch.save(bank, "models/memory_bank_3.pt")
+    torch.save(bank, "models/memory_bank_4.pt")
+
+    
