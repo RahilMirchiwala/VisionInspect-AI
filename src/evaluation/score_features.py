@@ -12,7 +12,7 @@ def get_score(image):
     return nearest.max().item()
 
 results = {} 
-for folder in ["good", "scratch"]:
+for folder in ["good", "scratch", "bent", "color", "flip"]:
   data = MetalNutDataset(f"data/raw/metal_nut/test/{folder}", train=False)
   scores = []
 
@@ -24,6 +24,7 @@ for folder in ["good", "scratch"]:
   average = sum(scores) / len(data)
   print(folder, "min:", min(scores), "avg:", average, "max:", max(scores))
 
-y_true = [0] * len(results["good"]) + [1] * len(results["scratch"])
-y_score = results["good"] + results["scratch"]
-print("AUROC:", roc_auc_score(y_true, y_score))
+for defect in ["scratch", "bent", "color", "flip"]:
+  y_true = [0] * len(results["good"]) + [1] * len(results[defect])
+  y_score = results["good"] + results[defect]
+  print(defect, "AUROC:", roc_auc_score(y_true, y_score))
