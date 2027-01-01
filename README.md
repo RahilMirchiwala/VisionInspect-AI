@@ -62,5 +62,27 @@ python -m src.evaluation.threshold
 python -m src.inference.heatmap
 ```
 
+## API
+Build the memory bank first (see "How to run"), then start the server from the project root:
+
+```
+python -m uvicorn backend.api.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to try it in the browser.
+
+| Route | Method | Returns |
+|---|---|---|
+| `/predict` | POST | Filename, anomaly score and `OK` / `Defective` |
+| `/heatmap` | POST | PNG of the input with the anomaly heatmap overlaid |
+
+Files that are not valid images are rejected with a `400` error.
+
+![Scratch heatmap](docs/heatmap.png)
+
+The heatmap shows where the model is suspicious. Some edges also light up without a visible defect.
+
+The API does not check that the photo shows a metal nut. Any valid image is scored, so results for other objects are meaningless.
+
 ## Dataset
 [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad), licensed CC BY-NC-SA 4.0 (non-commercial use).
