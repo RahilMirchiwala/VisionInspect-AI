@@ -1,6 +1,8 @@
 import io
 import torch
 import torch.nn.functional as F
+import numpy as np
+from matplotlib import colormaps
 from fastapi import FastAPI, File, UploadFile, HTTPException # type: ignore
 from PIL import Image, UnidentifiedImageError
 from src.preprocessing.resize_normalize import preprocess
@@ -46,9 +48,12 @@ async def heatmap(file: UploadFile = File(...)):
     array = preprocess(image)
     tensor = torch.from_numpy(array).permute(2, 0, 1)
     grid = get_grid(tensor)
-    big = F.interpolate(grid[None, None], size=(700, 700), mode="bilinear")
+    big = F.interpolate(grid[None, None], size=image.size[::-1], mode="bilinear")
+    colored = colormaps["hot"](big[0, 0].numpy() / 5)[:, :, :3]
+    photo = np.array(image) / 255
+    mixed = 0.6 * photo + 0.4 * colored
 
     buffer = io.BytesIO()
-    imsave(buffer, big[0, 0].numpy(), cmap="hot", vmin=0, vmax=5, format="png")
+    imsave(buffer, mixed, format="png")
 
     return Response(content=buffer.getvalue(), media_type="image/png")
