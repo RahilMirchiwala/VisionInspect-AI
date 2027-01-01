@@ -10,6 +10,12 @@ def get_score(image):
   nearest = distances.min(dim=1).values
   return nearest.max().item()
 
+def get_grid(image):
+  features = get_features(image)
+  distances = torch.cdist(features, bank)
+  nearest = distances.min(dim=1).values
+  return nearest.reshape(32, 32)
+
 if __name__ == "__main__":
   data = MetalNutDataset("data/raw/metal_nut/train/good", train=False)
   scores = []

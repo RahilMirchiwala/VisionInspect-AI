@@ -1,9 +1,12 @@
 import io
 import torch
+import torch.nn.functional as F
 from fastapi import FastAPI, File, UploadFile, HTTPException # type: ignore
 from PIL import Image, UnidentifiedImageError
 from src.preprocessing.resize_normalize import preprocess
-from src.evaluation.threshold import get_score
+from src.evaluation.threshold import get_score,get_grid
+from matplotlib.image import imsave
+from fastapi.responses import Response
 
 app = FastAPI()
 
@@ -31,3 +34,21 @@ async def predict(file: UploadFile = File(...)):
         result = "OK"
 
     return {"filename": file.filename, "score": score, "result": result}
+
+@app.post("/heatmap")
+async def heatmap(file: UploadFile = File(...)):
+    data = await file.read()
+    try:
+        image = Image.open(io.BytesIO(data)).convert("RGB")
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="Invalid file. Please upload an image (PNG or JPG).")
+
+    array = preprocess(image)
+    tensor = torch.from_numpy(array).permute(2, 0, 1)
+    grid = get_grid(tensor)
+    big = F.interpolate(grid[None, None], size=(700, 700), mode="bilinear")
+
+    buffer = io.BytesIO()
+    imsave(buffer, big[0, 0].numpy(), cmap="hot", vmin=0, vmax=5, format="png")
+
+    return Response(content=buffer.getvalue(), media_type="image/png")
