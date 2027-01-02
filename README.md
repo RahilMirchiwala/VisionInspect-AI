@@ -66,6 +66,7 @@ python -m uvicorn backend.api.main:app --reload
 ```
 
 ## Web app and API
+![Web app](docs/webapp.png)
 Open `http://127.0.0.1:8000/app` to upload a photo and see the result with its heatmap.
 
 | Route | Method | Returns |

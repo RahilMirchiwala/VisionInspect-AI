@@ -1,38 +1,75 @@
 <!DOCTYPE html>
 <html>
-
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisionInspect AI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 32px 16px; }
+    .card { max-width: 760px; margin: auto; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 4px; }
+    .sub { color: #64748b; margin-top: 0; }
+    button { background: #2563eb; color: white; border: 0; padding: 10px 22px; border-radius: 8px; cursor: pointer; }
+    button:disabled { background: #94a3b8; cursor: wait; }
+    #output { padding: 14px; border-radius: 8px; font-weight: 600; background: #f1f5f9; }
+    #output.ok { background: #dcfce7; color: #166534; }
+    #output.bad { background: #fee2e2; color: #991b1b; }
+    .images { display: flex; flex-wrap: wrap; gap: 16px; }
+    figure { flex: 1 1 280px; margin: 0; text-align: center; }
+    img { width: 100%; border-radius: 10px; }
+  </style>
+</head>
 <body>
-  <h1>VisionInspect AI</h1>
-  <input type="file" id="photo" accept="image/*">
-  <button onclick="inspect()">Inspect</button>
-  <p id="output"></p>
-  <img id="heat" width="400">
+  <div class="card">
+    <h1>VisionInspect AI</h1>
+    <p class="sub">Metal nut defect detection</p>
+
+    <input type="file" id="photo" accept="image/*">
+    <button id="btn" onclick="inspect()">Inspect</button>
+    <p id="output">Choose a photo and click Inspect.</p>
+
+    <div class="images" id="images" hidden>
+      <figure><img id="original" alt="Uploaded photo"><figcaption>Original</figcaption></figure>
+      <figure><img id="heat" alt="Heatmap"><figcaption>Heatmap</figcaption></figure>
+    </div>
+  </div>
 
   <script>
     async function inspect() {
       const file = document.getElementById("photo").files[0];
+      const output = document.getElementById("output");
+      const images = document.getElementById("images");
+      const btn = document.getElementById("btn");
+
+      output.className = "";
+      images.hidden = true;
+      if (!file) { output.textContent = "Please choose a photo first."; return; }
+
+      btn.disabled = true;
+      output.textContent = "Checking...";
       const form = new FormData();
       form.append("file", file);
 
-      const response = await fetch("/predict", {
-        method: "POST",
-        body: form
-      });
-      const data = await response.json();
+      try {
+        const response = await fetch("/predict", { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok) { output.textContent = data.detail; return; }
 
-      document.getElementById("output").textContent =
-        response.ok ? `${data.result} (score: ${data.score.toFixed(2)}, threshold: ${data.threshold.toFixed(2)})` : data.detail;
+        const second = await fetch("/heatmap", { method: "POST", body: form });
+        if (!second.ok) throw new Error("heatmap failed");
 
-      if (response.ok) {
-        const second = await fetch("/heatmap", {
-          method: "POST",
-          body: form
-        });
-        const blob = await second.blob();
-        document.getElementById("heat").src = URL.createObjectURL(blob);
+        document.getElementById("original").src = URL.createObjectURL(file);
+        document.getElementById("heat").src = URL.createObjectURL(await second.blob());
+        images.hidden = false;
+
+        output.textContent = `${data.result} (score: ${data.score.toFixed(2)}, threshold: ${data.threshold.toFixed(2)})`;
+        output.className = data.result === "OK" ? "ok" : "bad";
+      } catch (error) {
+        output.textContent = "Something went wrong. Check the server terminal.";
+      } finally {
+        btn.disabled = false;
       }
     }
   </script>
 </body>
-
 </html>
