@@ -21,7 +21,7 @@
       const data = await response.json();
 
       document.getElementById("output").textContent =
-        response.ok ? `${data.result} (score: ${data.score.toFixed(2)}, threshold: 3.29)` : data.detail;
+        response.ok ? `${data.result} (score: ${data.score.toFixed(2)}, threshold: ${data.threshold.toFixed(2)})` : data.detail;
 
       if (response.ok) {
         const second = await fetch("/heatmap", {

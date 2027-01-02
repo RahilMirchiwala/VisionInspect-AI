@@ -1,5 +1,6 @@
 import torch
 from torch import nn
+import torch.nn.functional as F
 from torchvision.models import resnet18, ResNet18_Weights
 from src.data.dataset import MetalNutDataset
 
@@ -16,6 +17,7 @@ def get_features(image):
 
     with torch.no_grad():
         features = extractor(batch)
+    features = F.avg_pool2d(features, kernel_size=3, stride=1, padding=1)
 
     return features[0].flatten(1).T
 

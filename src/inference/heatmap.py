@@ -5,7 +5,7 @@ from src.data.dataset import MetalNutDataset
 from src.models.features import get_features
 
 if __name__ == "__main__":
-    bank = torch.load("models/memory_bank_4.pt")
+    bank = torch.load("models/memory_bank_5.pt")
 
     # pehli scratch photo (000.png), bina augmentation
     data = MetalNutDataset("data/raw/metal_nut/test/scratch", train=False)

@@ -3,7 +3,7 @@ from src.data.dataset import MetalNutDataset
 from src.models.features import get_features
 from sklearn.metrics import roc_auc_score 
 
-bank = torch.load("models/memory_bank_4.pt")
+bank = torch.load("models/memory_bank_5.pt")
 
 def get_score(image):
     features = get_features(image)

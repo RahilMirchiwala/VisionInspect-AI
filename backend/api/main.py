@@ -12,7 +12,7 @@ from fastapi.responses import Response, FileResponse
 
 app = FastAPI()
 
-THRESHOLD = 3.289227
+THRESHOLD = 1.466165
 
 @app.get("/")
 def home():
@@ -39,7 +39,7 @@ async def predict(file: UploadFile = File(...)):
     else:
         result = "OK"
 
-    return {"filename": file.filename, "score": score, "result": result}
+    return {"filename": file.filename, "score": score, "result": result, "threshold": THRESHOLD}
 
 @app.post("/heatmap")
 async def heatmap(file: UploadFile = File(...)):
@@ -53,7 +53,7 @@ async def heatmap(file: UploadFile = File(...)):
     tensor = torch.from_numpy(array).permute(2, 0, 1)
     grid = get_grid(tensor)
     big = F.interpolate(grid[None, None], size=image.size[::-1], mode="bilinear")
-    colored = colormaps["hot"](big[0, 0].numpy() / 5)[:, :, :3]
+    colored = colormaps["hot"](big[0, 0].numpy() / 2.5)[:, :, :3]
     photo = np.array(image) / 255
     mixed = 0.6 * photo + 0.4 * colored
 

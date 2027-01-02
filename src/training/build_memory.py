@@ -15,6 +15,6 @@ if __name__ == "__main__":
 
     bank = torch.cat(bank)
     print(bank.shape)
-    torch.save(bank, "models/memory_bank_4.pt")
+    torch.save(bank, "models/memory_bank_5.pt")
 
     
