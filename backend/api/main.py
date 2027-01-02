@@ -8,7 +8,7 @@ from PIL import Image, UnidentifiedImageError
 from src.preprocessing.resize_normalize import preprocess
 from src.evaluation.threshold import get_score,get_grid
 from matplotlib.image import imsave
-from fastapi.responses import Response
+from fastapi.responses import Response, FileResponse
 
 app = FastAPI()
 
@@ -17,6 +17,10 @@ THRESHOLD = 3.289227
 @app.get("/")
 def home():
     return {"message": "App is started...!"}
+
+@app.get("/app")
+def web_page():
+    return FileResponse("frontend/index.html")
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):

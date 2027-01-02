@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+  <h1>VisionInspect AI</h1>
+  <input type="file" id="photo" accept="image/*">
+  <button onclick="inspect()">Inspect</button>
+  <p id="output"></p>
+  <img id="heat" width="400">
+
+  <script>
+    async function inspect() {
+      const file = document.getElementById("photo").files[0];
+      const form = new FormData();
+      form.append("file", file);
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        body: form
+      });
+      const data = await response.json();
+
+      document.getElementById("output").textContent =
+        response.ok ? `${data.result} (score: ${data.score.toFixed(2)}, threshold: 3.29)` : data.detail;
+
+      if (response.ok) {
+        const second = await fetch("/heatmap", {
+          method: "POST",
+          body: form
+        });
+        const blob = await second.blob();
+        document.getElementById("heat").src = URL.createObjectURL(blob);
+      }
+    }
+  </script>
+</body>
+
+</html>
